@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Minhas Finanças</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --accent: #4ade80;
+    --accent2: #f472b6;
+    --accent3: #60a5fa;
+    --accent4: #fb923c;
+    --text: #e8eaf0;
+    --text2: #8b91a8;
+    --danger: #f87171;
+    --ticket1: #a78bfa;
+    --ticket2: #34d399;
+    --radius: 16px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, #1a1d27 0%, #12152a 100%);
+    padding: 20px 16px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+  }
+
+  .logo span { color: var(--accent); }
+
+  .month-selector {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+  }
+
+  .month-selector button {
+    background: none;
+    border: none;
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 0 2px;
+    line-height: 1;
+  }
+
+  .month-selector span { color: var(--text); font-weight: 600; min-width: 100px; text-align: center; }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 0;
+  }
+
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    padding: 10px 16px;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    color: var(--text2);
+    border: none;
+    background: none;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── MAIN ── */
+  .main { padding: 16px; max-width: 540px; margin: 0 auto; }
+
+  /* ── CARDS RESUMO ── */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+
+  .summary-card.full { grid-column: 1 / -1; }
+
+  .card-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+
+  .card-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .card-value.green { color: var(--accent); }
+  .card-value.red { color: var(--danger); }
+  .card-value.blue { color: var(--accent3); }
+  .card-value.orange { color: var(--accent4); }
+
+  .card-sub {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 3px;
+  }
+
+  /* ── SALDO ── */
+  .balance-card {
+    background: linear-gradient(135deg, #1e3a2e 0%, #1a2f3a 100%);
+    border: 1px solid #2d5c3e;
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  .balance-label { font-size: 12px; color: #6ee7b7; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+
+  .balance-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .balance-value.negative { color: var(--danger); }
+
+  /* ── TICKET CARDS ── */
+  .ticket-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .ticket-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+
+  .ticket-card.ifood { border-color: #e8352626; background: linear-gradient(135deg, #1e1212 0%, #1a1d27 100%); }
+  .ticket-card.ticket { border-color: #1a4a2e; background: linear-gradient(135deg, #101e15 0%, #1a1d27 100%); }
+
+  .ticket-brand {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .ticket-card.ifood .ticket-brand { color: #ff6b6b; }
+  .ticket-card.ticket .ticket-brand { color: var(--ticket2); }
+
+  .ticket-balance {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .ticket-sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  /* ── BTN ADD ── */
+  .btn-add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 14px;
+    border-radius: var(--radius);
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    margin-bottom: 10px;
+  }
+
+  .btn-add:active { transform: scale(0.97); }
+  .btn-add.entrada { background: linear-gradient(135deg, #166534, #14532d); color: var(--accent); border: 1px solid #166534; }
+  .btn-add.gasto { background: linear-gradient(135deg, #7f1d1d, #6b1e1e); color: var(--danger); border: 1px solid #7f1d1d; }
+  .btn-add.ticket { background: linear-gradient(135deg, #1e1b4b, #1a1d27); color: var(--ticket1); border: 1px solid #3730a3; }
+
+  /* ── LISTA ── */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 20px 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .section-title span { background: var(--surface2); border-radius: 20px; padding: 2px 8px; font-size: 11px; color: var(--text2); }
+
+  .transaction-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .transaction-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .transaction-item:active { background: var(--surface2); }
+
+  .t-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .t-icon.entrada { background: rgba(74,222,128,0.15); }
+  .t-icon.gasto { background: rgba(248,113,113,0.15); }
+  .t-icon.fixo { background: rgba(96,165,250,0.15); }
+  .t-icon.ticket { background: rgba(167,139,250,0.15); }
+
+  .t-info { flex: 1; min-width: 0; }
+  .t-desc { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t-meta { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  .t-right { text-align: right; flex-shrink: 0; }
+
+  .t-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .t-value.pos { color: var(--accent); }
+  .t-value.neg { color: var(--danger); }
+  .t-value.ticket { color: var(--ticket1); }
+
+  .t-delete {
+    background: none;
+    border: none;
+    color: var(--text2);
+    cursor: pointer;
+    padding: 4px;
+    font-size: 14px;
+    border-radius: 6px;
+    margin-left: 4px;
+  }
+
+  .t-delete:active { background: rgba(248,113,113,0.2); color: var(--danger); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 24px 24px 0 0;
+    padding: 24px 20px;
+    width: 100%;
+    max-width: 540px;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-handle {
+    width: 40px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 20px;
+  }
+
+  .field-group { margin-bottom: 14px; }
+
+  .field-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .field-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .field-input:focus { border-color: var(--accent3); }
+  .field-input::placeholder { color: var(--text2); }
+
+  select.field-input { cursor: pointer; }
+
+  option { background: #1a1d27; }
+
+  .type-toggle {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .type-toggle.two { grid-template-columns: repeat(2, 1fr); }
+
+  .type-btn {
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text2);
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+
+  .type-btn.active.entrada { background: rgba(74,222,128,0.15); border-color: var(--accent); color: var(--accent); }
+  .type-btn.active.gasto { background: rgba(248,113,113,0.15); border-color: var(--danger); color: var(--danger); }
+  .type-btn.active.fixo { background: rgba(96,165,250,0.15); border-color: var(--accent3); color: var(--accent3); }
+  .type-btn.active.ticket { background: rgba(167,139,250,0.15); border-color: var(--ticket1); color: var(--ticket1); }
+  .type-btn.active.ifood { background: rgba(255,107,107,0.15); border-color: #ff6b6b; color: #ff6b6b; }
+
+  .btn-save {
+    width: 100%;
+    padding: 15px;
+    border-radius: 12px;
+    border: none;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--accent);
+    color: #0f1117;
+    margin-top: 6px;
+    transition: all 0.15s;
+  }
+
+  .btn-save:active { transform: scale(0.97); }
+
+  /* ── FECHAMENTO ── */
+  .fechamento-section { margin-bottom: 20px; }
+
+  .periodo-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .periodo-btn {
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text2);
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+
+  .periodo-btn.active { background: rgba(96,165,250,0.15); border-color: var(--accent3); color: var(--accent3); }
+
+  .fechamento-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 10px;
+  }
+
+  .f-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .f-row:last-child { border-bottom: none; }
+  .f-row .label { color: var(--text2); }
+  .f-row .value { font-weight: 600; font-family: 'Syne', sans-serif; }
+  .f-row .value.green { color: var(--accent); }
+  .f-row .value.red { color: var(--danger); }
+  .f-row .value.blue { color: var(--accent3); }
+  .f-row .value.purple { color: var(--ticket1); }
+  .f-row .value.orange { color: var(--accent4); }
+
+  .f-total {
+    background: linear-gradient(135deg, #1e3a2e, #1a2535);
+    border: 1px solid #2d5c3e;
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .f-total .label { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; }
+  .f-total .value { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--accent); }
+  .f-total .value.red { color: var(--danger); }
+
+  /* ── EMPTY STATE ── */
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text2);
+  }
+
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-text { font-size: 14px; }
+
+  /* ── TICKET VIEW ── */
+  .ticket-detail {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .ticket-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ticket-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; }
+  .ticket-amount { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 10px 0 6px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  .progress-fill.ifood { background: linear-gradient(90deg, #ef4444, #ff6b6b); }
+  .progress-fill.ticket { background: linear-gradient(90deg, #10b981, #34d399); }
+
+  .progress-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text2); }
+
+  /* ── CONFIGURACOES ── */
+  .config-section { margin-bottom: 20px; }
+
+  .config-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .config-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  .config-row:last-child { border-bottom: none; }
+  .config-row:active { background: var(--surface2); }
+  .config-row-label { font-size: 14px; font-weight: 500; }
+  .config-row-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .config-row-icon { color: var(--text2); font-size: 16px; }
+
+  .btn-danger {
+    width: 100%;
+    padding: 13px;
+    border-radius: 12px;
+    border: 1px solid var(--danger);
+    background: rgba(248,113,113,0.1);
+    color: var(--danger);
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 6px;
+    transition: all 0.15s;
+  }
+
+  .btn-danger:active { background: rgba(248,113,113,0.2); }
+
+  /* ── GASTOS FIXOS ── */
+  .fixo-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+  }
+
+  .fixo-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    cursor: pointer;
+  }
+
+  .fixo-title { font-size: 14px; font-weight: 500; }
+  .fixo-value { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: var(--accent3); }
+
+  .badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: rgba(96,165,250,0.15);
+    color: var(--accent3);
+  }
+
+  /* ── SEMANA VIEW ── */
+  .week-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+
+  .week-header { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; color: var(--text2); margin-bottom: 10px; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 999;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { color: var(--accent); border-color: #166534; }
+  .toast.error { color: var(--danger); border-color: #7f1d1d; }
+
+  /* ── CHIP FILTRO ── */
+  .filter-chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+  }
+
+  .filter-chips::-webkit-scrollbar { display: none; }
+
+  .chip {
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text2);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  .chip.active { background: rgba(74,222,128,0.15); border-color: var(--accent); color: var(--accent); }
+  .chip.active.red { background: rgba(248,113,113,0.15); border-color: var(--danger); color: var(--danger); }
+  .chip.active.blue { background: rgba(96,165,250,0.15); border-color: var(--accent3); color: var(--accent3); }
+  .chip.active.purple { background: rgba(167,139,250,0.15); border-color: var(--ticket1); color: var(--ticket1); }
+
+
+  /* ── SUB-TABS ── */
+  .sub-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 4px;
+  }
+
+  .sub-tab {
+    padding: 11px 8px;
+    border-radius: 12px;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .sub-tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  #subtab-btn-esporadicos.active { color: var(--danger); }
+  #subtab-btn-fixos.active { color: var(--accent3); }
+
+  /* ── SUB-SECTION HEADER ── */
+  .sub-section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: var(--radius);
+    padding: 14px;
+    border: 1px solid var(--border);
+  }
+
+  .sub-section-header.esporadico {
+    background: linear-gradient(135deg, #2a1515 0%, #1a1d27 100%);
+    border-color: #4a2020;
+  }
+
+  .sub-section-header.fixo {
+    background: linear-gradient(135deg, #112240 0%, #1a1d27 100%);
+    border-color: #1e3a5f;
+  }
+
+  .sub-section-icon {
+    font-size: 24px;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.05);
+    flex-shrink: 0;
+  }
+
+  .sub-section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .sub-section-desc { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  .sub-section-total {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--danger);
+    flex-shrink: 0;
+  }
+
+  .sub-section-total.blue { color: var(--accent3); }
+
+  .fixo-divider-info {
+    font-size: 12px;
+    color: var(--text2);
+    background: rgba(96,165,250,0.07);
+    border: 1px solid #1e3a5f;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+
+  .hidden { display: none !important; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="logo">💰 <span>Minhas</span>Finanças</div>
+    <div class="month-selector">
+      <button onclick="mudarMes(-1)">‹</button>
+      <span id="mes-label">Mai 2025</span>
+      <button onclick="mudarMes(1)">›</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('inicio')">Início</button>
+    <button class="tab" onclick="showTab('lancamentos')">Lançamentos</button>
+    <button class="tab" onclick="showTab('tickets')">Tickets</button>
+    <button class="tab" onclick="showTab('fechamento')">Fechamento</button>
+    <button class="tab" onclick="showTab('config')">Config</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ══ INÍCIO ══ -->
+  <div id="tab-inicio">
+    <div class="balance-card">
+      <div class="balance-label">Saldo do mês</div>
+      <div class="balance-value" id="saldo-geral">R$ 0,00</div>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="card-label">Entradas</div>
+        <div class="card-value green" id="total-entradas">R$ 0,00</div>
+        <div class="card-sub" id="qtd-entradas">0 lançamentos</div>
+      </div>
+      <div class="summary-card">
+        <div class="card-label">Gastos totais</div>
+        <div class="card-value red" id="total-gastos">R$ 0,00</div>
+        <div class="card-sub" id="qtd-gastos">0 lançamentos</div>
+      </div>
+      <div class="summary-card">
+        <div class="card-label">Gastos esporádicos</div>
+        <div class="card-value orange" id="total-esporadicos">R$ 0,00</div>
+      </div>
+      <div class="summary-card">
+        <div class="card-label">Gastos fixos</div>
+        <div class="card-value blue" id="total-fixos-mes">R$ 0,00</div>
+      </div>
+    </div>
+
+    <div class="ticket-grid">
+      <div class="ticket-card ifood">
+        <div class="ticket-brand">🔴 iFood</div>
+        <div class="ticket-balance" id="saldo-ifood">R$ 0,00</div>
+        <div class="ticket-sub" id="sub-ifood">Disponível</div>
+      </div>
+      <div class="ticket-card ticket">
+        <div class="ticket-brand">🟢 Ticket</div>
+        <div class="ticket-balance" id="saldo-ticket">R$ 0,00</div>
+        <div class="ticket-sub" id="sub-ticket">Disponível</div>
+      </div>
+    </div>
+
+    <button class="btn-add entrada" onclick="openModal('entrada')">＋ Registrar Entrada</button>
+    <button class="btn-add gasto" onclick="openModal('gasto')">－ Registrar Gasto</button>
+    <button class="btn-add ticket" onclick="openModal('ticket')">🎫 Usar Ticket</button>
+
+    <div class="section-title">Últimos lançamentos <span id="badge-recentes">0</span></div>
+    <div class="transaction-list" id="lista-recentes">
+      <div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Nenhum lançamento ainda</div></div>
+    </div>
+  </div>
+
+  <!-- ══ LANÇAMENTOS ══ -->
+  <div id="tab-lancamentos" class="hidden">
+
+    <!-- Sub-abas internas -->
+    <div class="sub-tabs">
+      <button class="sub-tab active" id="subtab-btn-esporadicos" onclick="showSubTab('esporadicos')">💸 Esporádicos</button>
+      <button class="sub-tab" id="subtab-btn-fixos" onclick="showSubTab('fixos')">🔄 Fixos</button>
+    </div>
+
+    <!-- SUB: ESPORÁDICOS -->
+    <div id="subtab-esporadicos">
+      <div class="sub-section-header esporadico">
+        <div class="sub-section-icon">💸</div>
+        <div style="flex:1;">
+          <div class="sub-section-title">Gastos Esporádicos</div>
+          <div class="sub-section-desc">Gastos do dia a dia, compras, saídas</div>
+        </div>
+        <div class="sub-section-total" id="sub-total-esporadicos">R$ 0,00</div>
+      </div>
+
+      <div class="filter-chips" style="margin-top:12px;">
+        <div class="chip active" onclick="setFiltro('todos',this)">Todos</div>
+        <div class="chip" onclick="setFiltro('entrada',this)">Entradas</div>
+        <div class="chip" onclick="setFiltro('gasto',this)" data-cor="red">Gastos</div>
+        <div class="chip" onclick="setFiltro('ticket',this)" data-cor="purple">Tickets</div>
+      </div>
+
+      <button class="btn-add entrada" onclick="openModal('entrada')" style="margin-bottom:8px;">＋ Nova Entrada</button>
+      <button class="btn-add gasto" onclick="openModal('gasto')">－ Novo Gasto Esporádico</button>
+
+      <div class="section-title" style="margin-top:20px;">Lançamentos do mês <span id="badge-lancamentos">0</span></div>
+      <div class="transaction-list" id="lista-lancamentos">
+        <div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Nenhum lançamento</div></div>
+      </div>
+    </div>
+
+    <!-- SUB: FIXOS -->
+    <div id="subtab-fixos" class="hidden">
+      <div class="sub-section-header fixo">
+        <div class="sub-section-icon">🔄</div>
+        <div style="flex:1;">
+          <div class="sub-section-title">Gastos Fixos</div>
+          <div class="sub-section-desc">Aluguel, internet, assinaturas...</div>
+        </div>
+        <div class="sub-section-total blue" id="sub-total-fixos">R$ 0,00</div>
+      </div>
+
+      <button class="btn-add" style="background:linear-gradient(135deg,#1e3a5f,#1a1d27);color:var(--accent3);border:1px solid #1e3a5f;margin-top:14px;" onclick="openModal('fixo')">＋ Cadastrar Gasto Fixo</button>
+
+      <div class="section-title" style="margin-top:20px;">Fixos cadastrados <span id="badge-fixos">0</span></div>
+      <div class="fixo-divider-info">Valores recorrentes todo mês. Clique em "Lançar no mês" para registrar o pagamento.</div>
+      <div id="lista-fixos">
+        <div class="empty"><div class="empty-icon">🔄</div><div class="empty-text">Nenhum gasto fixo cadastrado</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ TICKETS ══ -->
+  <div id="tab-tickets" class="hidden">
+    <div id="ticket-details"></div>
+    <button class="btn-add ticket" onclick="openModal('ticket')">🎫 Registrar Uso de Ticket</button>
+    <button class="btn-add" style="background:linear-gradient(135deg,#1e1b4b,#1a1d27);color:#a5b4fc;border:1px solid #3730a3;margin-top:6px;" onclick="openModal('carga-ticket')">＋ Carregar Ticket</button>
+    <div class="section-title">Histórico de Tickets</div>
+    <div class="transaction-list" id="lista-tickets">
+      <div class="empty"><div class="empty-icon">🎫</div><div class="empty-text">Nenhum uso de ticket</div></div>
+    </div>
+  </div>
+
+  <!-- ══ FECHAMENTO ══ -->
+  <div id="tab-fechamento" class="hidden">
+    <div class="periodo-tabs">
+      <button class="periodo-btn active" onclick="setPeriodo('mensal',this)">Mensal</button>
+      <button class="periodo-btn" onclick="setPeriodo('semanal',this)">Semanal</button>
+      <button class="periodo-btn" onclick="setPeriodo('anual',this)">Anual</button>
+    </div>
+    <div id="fechamento-content"></div>
+  </div>
+
+  <!-- ══ CONFIG ══ -->
+  <div id="tab-config" class="hidden">
+    <div class="section-title">Tickets</div>
+    <div class="fechamento-card">
+      <div class="f-row">
+        <div>
+          <div class="label">Valor iFood (carga mensal)</div>
+        </div>
+        <input type="number" id="config-ifood" class="field-input" style="width:110px;text-align:right;" placeholder="0,00" step="0.01" oninput="salvarConfig()">
+      </div>
+      <div class="f-row" style="border-bottom:none;">
+        <div>
+          <div class="label">Valor Ticket (carga mensal)</div>
+        </div>
+        <input type="number" id="config-ticket" class="field-input" style="width:110px;text-align:right;" placeholder="0,00" step="0.01" oninput="salvarConfig()">
+      </div>
+    </div>
+
+    <div class="section-title">Categorias</div>
+    <div class="fechamento-card">
+      <div style="padding:14px 0 8px">
+        <div class="field-label">Categorias personalizadas</div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="nova-categoria" class="field-input" placeholder="Nome da categoria" style="flex:1;">
+          <button class="btn-save" style="width:auto;padding:0 16px;margin:0;" onclick="adicionarCategoria()">＋</button>
+        </div>
+      </div>
+      <div id="lista-categorias" style="padding-bottom:8px;"></div>
+    </div>
+
+    <div class="section-title">Dados</div>
+    <div class="config-card">
+      <div class="config-row" onclick="exportarDados()">
+        <div>
+          <div class="config-row-label">📤 Exportar dados</div>
+          <div class="config-row-sub">Salvar backup em JSON</div>
+        </div>
+        <div class="config-row-icon">›</div>
+      </div>
+      <div class="config-row" onclick="importarDados()">
+        <div>
+          <div class="config-row-label">📥 Importar dados</div>
+          <div class="config-row-sub">Restaurar backup</div>
+        </div>
+        <div class="config-row-icon">›</div>
+      </div>
+    </div>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="processarImport(event)">
+
+    <button class="btn-danger" onclick="limparMes()">🗑 Limpar dados do mês atual</button>
+    <button class="btn-danger" style="margin-top:6px;border-color:#6b7280;color:#6b7280;background:rgba(107,114,128,0.1);" onclick="limparTudo()">⚠️ Apagar todos os dados</button>
+
+    <div style="text-align:center;padding:24px 0 8px;font-size:11px;color:var(--text2);">
+      Dados salvos localmente no seu navegador<br>Use exportar para fazer backup
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ MODAL ══ -->
+<div class="modal-overlay" id="modal-overlay" onclick="fecharModalOverlay(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title">Novo Lançamento</div>
+
+    <!-- Tipo -->
+    <div id="tipo-section">
+      <div class="field-label">Tipo</div>
+      <div class="type-toggle" id="tipo-toggle">
+        <div class="type-btn gasto active" data-tipo="gasto" onclick="setTipo('gasto',this)">💸 Gasto</div>
+        <div class="type-btn entrada" data-tipo="entrada" onclick="setTipo('entrada',this)">💵 Entrada</div>
+        <div class="type-btn fixo" data-tipo="fixo" onclick="setTipo('fixo',this)">🔄 Fixo</div>
+      </div>
+    </div>
+
+    <div id="ticket-tipo-section" class="hidden">
+      <div class="field-label">Ticket</div>
+      <div class="type-toggle two" id="ticket-toggle">
+        <div class="type-btn ifood active" data-ticket="ifood" onclick="setTicketTipo('ifood',this)">🔴 iFood</div>
+        <div class="type-btn ticket" data-ticket="ticket" onclick="setTicketTipo('ticket',this)">🟢 Ticket</div>
+      </div>
+    </div>
+
+    <!-- Valor -->
+    <div class="field-group">
+      <label class="field-label">Valor (R$)</label>
+      <input type="number" id="f-valor" class="field-input" placeholder="0,00" step="0.01" inputmode="decimal">
+    </div>
+
+    <!-- Descrição -->
+    <div class="field-group">
+      <label class="field-label" id="label-descricao">Descrição / Motivo</label>
+      <input type="text" id="f-descricao" class="field-input" placeholder="Ex: Mercado, Salário...">
+    </div>
+
+    <!-- Categoria -->
+    <div class="field-group" id="categoria-section">
+      <label class="field-label">Categoria</label>
+      <select id="f-categoria" class="field-input">
+        <option value="">Sem categoria</option>
+      </select>
+    </div>
+
+    <!-- Data -->
+    <div class="field-group">
+      <label class="field-label">Data</label>
+      <input type="date" id="f-data" class="field-input">
+    </div>
+
+    <!-- Observação -->
+    <div class="field-group">
+      <label class="field-label">Observação (opcional)</label>
+      <input type="text" id="f-obs" class="field-input" placeholder="Detalhes adicionais...">
+    </div>
+
+    <!-- Para fixo: dia de vencimento -->
+    <div class="field-group hidden" id="dia-venc-section">
+      <label class="field-label">Dia do vencimento</label>
+      <input type="number" id="f-dia-venc" class="field-input" placeholder="Ex: 10" min="1" max="31">
+    </div>
+
+    <button class="btn-save" onclick="salvarLancamento()">Salvar</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════
+//  ESTADO
+// ══════════════════════════════════
+let mesAtual = new Date().getMonth();
+let anoAtual = new Date().getFullYear();
+let tabAtiva = 'inicio';
+let filtroAtivo = 'todos';
+let periodoFechamento = 'mensal';
+let modalTipo = 'gasto';
+let ticketTipo = 'ifood';
+
+const MESES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const MESES_FULL = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+// ══ STORAGE ══
+function getData(key, def = []) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? def; }
+  catch { return def; }
+}
+
+function setData(key, val) {
+  localStorage.setItem(key, JSON.stringify(val));
+}
+
+function getLancamentos() { return getData('lancamentos', []); }
+function getFixos() { return getData('fixos', []); }
+function getConfig() { return getData('config', { ifood: 0, ticket: 0, categorias: [] }); }
+function getTicketCargas() { return getData('ticket-cargas', []); }
+
+// ══ UTILS ══
+function fmt(v) {
+  return 'R$ ' + Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function getMesAno(d) {
+  const dt = new Date(d + 'T12:00:00');
+  return { m: dt.getMonth(), a: dt.getFullYear() };
+}
+
+function getLancamentosMes(m, a) {
+  return getLancamentos().filter(l => {
+    const { m: lm, a: la } = getMesAno(l.data);
+    return lm === m && la === a;
+  });
+}
+
+function showToast(msg, tipo = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast show ${tipo}`;
+  setTimeout(() => t.className = 'toast', 2500);
+}
+
+function hoje() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+// ══ NAVEGAÇÃO ══
+function showTab(tab) {
+  document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.remove('hidden');
+  document.querySelectorAll('.tab')[['inicio','lancamentos','tickets','fechamento','config'].indexOf(tab)].classList.add('active');
+  tabAtiva = tab;
+  renderTab(tab);
+}
+
+function renderTab(tab) {
+  if (tab === 'inicio') renderInicio();
+  if (tab === 'lancamentos') { renderLancamentos(); renderFixos(); }
+  if (tab === 'tickets') renderTickets();
+  if (tab === 'fechamento') renderFechamento();
+  if (tab === 'config') renderConfig();
+}
+
+function mudarMes(d) {
+  mesAtual += d;
+  if (mesAtual > 11) { mesAtual = 0; anoAtual++; }
+  if (mesAtual < 0) { mesAtual = 11; anoAtual--; }
+  document.getElementById('mes-label').textContent = MESES[mesAtual] + ' ' + anoAtual;
+  renderTab(tabAtiva);
+}
+
+// ══ RENDER INÍCIO ══
+function renderInicio() {
+  const lancamentos = getLancamentosMes(mesAtual, anoAtual);
+  const fixos = getFixos();
+  const config = getConfig();
+
+  const entradas = lancamentos.filter(l => l.tipo === 'entrada');
+  const gastos = lancamentos.filter(l => l.tipo === 'gasto');
+  const fixosMes = lancamentos.filter(l => l.tipo === 'fixo');
+  const tickets = lancamentos.filter(l => l.tipo === 'ticket');
+
+  const totalEntradas = entradas.reduce((s, l) => s + l.valor, 0);
+  const totalGastos = gastos.reduce((s, l) => s + l.valor, 0);
+  const totalFixosCad = fixos.reduce((s, f) => s + f.valor, 0);
+  const totalTickets = tickets.reduce((s, l) => s + l.valor, 0);
+  // Gastos fixos cadastrados entram automaticamente todo mês no resumo
+  const saldo = totalEntradas - totalGastos - totalFixosCad - totalTickets;
+
+  document.getElementById('saldo-geral').textContent = (saldo < 0 ? '− ' : '') + fmt(saldo);
+  document.getElementById('saldo-geral').className = 'balance-value' + (saldo < 0 ? ' negative' : '');
+
+  document.getElementById('total-entradas').textContent = fmt(totalEntradas);
+  document.getElementById('qtd-entradas').textContent = entradas.length + ' lançamento' + (entradas.length !== 1 ? 's' : '');
+  document.getElementById('total-gastos').textContent = fmt(totalGastos + totalFixosCad + totalTickets);
+  document.getElementById('qtd-gastos').textContent = (gastos.length + fixos.length + tickets.length) + ' lançamentos';
+  document.getElementById('total-esporadicos').textContent = fmt(totalGastos);
+  document.getElementById('total-fixos-mes').textContent = fmt(totalFixosCad);
+
+  // Tickets
+  const ifoodUso = tickets.filter(t => t.ticketTipo === 'ifood').reduce((s, t) => s + t.valor, 0);
+  const ticketUso = tickets.filter(t => t.ticketTipo === 'ticket').reduce((s, t) => s + t.valor, 0);
+
+  // Cargas do mês
+  const cargas = getTicketCargas().filter(c => {
+    const { m, a } = getMesAno(c.data);
+    return m === mesAtual && a === anoAtual;
+  });
+  const ifoodCarga = cargas.filter(c => c.tipo === 'ifood').reduce((s, c) => s + c.valor, 0) || config.ifood || 0;
+  const ticketCarga = cargas.filter(c => c.tipo === 'ticket').reduce((s, c) => s + c.valor, 0) || config.ticket || 0;
+
+  const saldoIfood = ifoodCarga - ifoodUso;
+  const saldoTicket = ticketCarga - ticketUso;
+
+  document.getElementById('saldo-ifood').textContent = fmt(saldoIfood);
+  document.getElementById('sub-ifood').textContent = ifoodUso > 0 ? `Usado: ${fmt(ifoodUso)}` : 'Disponível';
+  document.getElementById('saldo-ticket').textContent = fmt(saldoTicket);
+  document.getElementById('sub-ticket').textContent = ticketUso > 0 ? `Usado: ${fmt(ticketUso)}` : 'Disponível';
+
+  // Lista recentes
+  const todos = [...lancamentos].sort((a, b) => new Date(b.data) - new Date(a.data)).slice(0, 8);
+  document.getElementById('badge-recentes').textContent = todos.length;
+  renderLista(document.getElementById('lista-recentes'), todos);
+}
+
+// ══ RENDER LISTA ══
+function renderLista(container, items) {
+  if (!items.length) {
+    container.innerHTML = '<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Nenhum lançamento</div></div>';
+    return;
+  }
+
+  container.innerHTML = items.map(l => {
+    let icon = '💰', cls = 'entrada', valCls = 'pos', sinal = '+';
+    if (l.tipo === 'gasto') { icon = '💸'; cls = 'gasto'; valCls = 'neg'; sinal = '−'; }
+    if (l.tipo === 'fixo') { icon = '🔄'; cls = 'fixo'; valCls = 'neg'; sinal = '−'; }
+    if (l.tipo === 'ticket') {
+      icon = l.ticketTipo === 'ifood' ? '🔴' : '🟢';
+      cls = 'ticket'; valCls = 'ticket'; sinal = '−';
+    }
+
+    const dt = new Date(l.data + 'T12:00:00');
+    const dataFmt = `${String(dt.getDate()).padStart(2,'0')}/${String(dt.getMonth()+1).padStart(2,'0')}`;
+
+    return `<div class="transaction-item">
+      <div class="t-icon ${cls}">${icon}</div>
+      <div class="t-info">
+        <div class="t-desc">${l.descricao}</div>
+        <div class="t-meta">${dataFmt}${l.categoria ? ' · ' + l.categoria : ''}${l.obs ? ' · ' + l.obs : ''}</div>
+      </div>
+      <div class="t-right">
+        <div class="t-value ${valCls}">${sinal} ${fmt(l.valor)}</div>
+      </div>
+      <button class="t-delete" onclick="excluirLancamento('${l.id}')">✕</button>
+    </div>`;
+  }).join('');
+}
+
+
+// ══ SUB-TABS ══
+function showSubTab(sub) {
+  document.getElementById('subtab-esporadicos').classList.toggle('hidden', sub !== 'esporadicos');
+  document.getElementById('subtab-fixos').classList.toggle('hidden', sub !== 'fixos');
+  document.getElementById('subtab-btn-esporadicos').classList.toggle('active', sub === 'esporadicos');
+  document.getElementById('subtab-btn-fixos').classList.toggle('active', sub === 'fixos');
+  if (sub === 'esporadicos') renderLancamentos();
+  if (sub === 'fixos') renderFixos();
+}
+
+// ══ RENDER LANÇAMENTOS ══
+function renderLancamentos() {
+  const todos = getLancamentosMes(mesAtual, anoAtual)
+    .sort((a, b) => new Date(b.data) - new Date(a.data));
+
+  let items = todos;
+  if (filtroAtivo !== 'todos') {
+    items = todos.filter(l => l.tipo === filtroAtivo);
+  }
+
+  // Atualiza total e badge da sub-aba esporádicos
+  const totalEsp = todos.filter(l => l.tipo === 'gasto').reduce((s, l) => s + l.valor, 0);
+  const elTot = document.getElementById('sub-total-esporadicos');
+  const elBadge = document.getElementById('badge-lancamentos');
+  if (elTot) elTot.textContent = fmt(totalEsp);
+  if (elBadge) elBadge.textContent = todos.filter(l => l.tipo !== 'fixo').length;
+
+  renderLista(document.getElementById('lista-lancamentos'), items);
+}
+
+function setFiltro(tipo, el) {
+  filtroAtivo = tipo;
+  document.querySelectorAll('.filter-chips .chip').forEach(c => {
+    c.classList.remove('active');
+    c.className = 'chip';
+  });
+  el.classList.add('active');
+  const cor = el.dataset.cor;
+  if (cor) el.classList.add(cor);
+  renderLancamentos();
+}
+
+// ══ RENDER FIXOS ══
+function renderFixos() {
+  const fixos = getFixos();
+  const total = fixos.reduce((s, f) => s + f.valor, 0);
+
+  // Atualiza sub-aba fixos
+  const elSubTot = document.getElementById('sub-total-fixos');
+  const elBadgeF = document.getElementById('badge-fixos');
+  if (elSubTot) elSubTot.textContent = fmt(total);
+  if (elBadgeF) elBadgeF.textContent = fixos.length;
+
+  const el = document.getElementById('lista-fixos');
+  if (!fixos.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">🔄</div><div class="empty-text">Nenhum gasto fixo cadastrado</div></div>';
+    return;
+  }
+
+  el.innerHTML = fixos.map(f => `
+    <div class="fixo-card">
+      <div class="fixo-header">
+        <div>
+          <div class="fixo-title">${f.descricao}</div>
+          <div class="t-meta" style="margin-top:3px;">${f.categoria || 'Sem categoria'}${f.diaVenc ? ' · vence dia ' + f.diaVenc : ''}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="chip" style="background:rgba(96,165,250,0.1);border-color:var(--accent3);color:var(--accent3);padding:4px 8px;" onclick="lancarFixo('${f.id}')">Lançar no mês</button>
+          <div class="fixo-value">${fmt(f.valor)}</div>
+          <button class="t-delete" onclick="excluirFixo('${f.id}')">✕</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ══ RENDER TICKETS ══
+function renderTickets() {
+  const config = getConfig();
+  const lancamentos = getLancamentosMes(mesAtual, anoAtual);
+  const ticketItems = lancamentos.filter(l => l.tipo === 'ticket');
+  const cargas = getTicketCargas().filter(c => {
+    const { m, a } = getMesAno(c.data);
+    return m === mesAtual && a === anoAtual;
+  });
+
+  const ifoodCarga = cargas.filter(c => c.tipo === 'ifood').reduce((s, c) => s + c.valor, 0) || config.ifood || 0;
+  const ticketCarga = cargas.filter(c => c.tipo === 'ticket').reduce((s, c) => s + c.valor, 0) || config.ticket || 0;
+  const ifoodUso = ticketItems.filter(t => t.ticketTipo === 'ifood').reduce((s, t) => s + t.valor, 0);
+  const ticketUso = ticketItems.filter(t => t.ticketTipo === 'ticket').reduce((s, t) => s + t.valor, 0);
+
+  const saldoI = ifoodCarga - ifoodUso;
+  const saldoT = ticketCarga - ticketUso;
+  const percI = ifoodCarga > 0 ? Math.min(100, (ifoodUso / ifoodCarga) * 100) : 0;
+  const percT = ticketCarga > 0 ? Math.min(100, (ticketUso / ticketCarga) * 100) : 0;
+
+  document.getElementById('ticket-details').innerHTML = `
+    <div class="ticket-detail">
+      <div class="ticket-header">
+        <div class="ticket-title">🔴 iFood</div>
+        <div class="ticket-amount" style="color:#ff6b6b">${fmt(saldoI)}</div>
+      </div>
+      <div style="font-size:13px;color:var(--text2);display:flex;justify-content:space-between;">
+        <span>Carga: ${fmt(ifoodCarga)}</span><span>Usado: ${fmt(ifoodUso)}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill ifood" style="width:${percI}%"></div></div>
+      <div class="progress-labels"><span>${percI.toFixed(0)}% usado</span><span>Saldo: ${fmt(saldoI)}</span></div>
+    </div>
+    <div class="ticket-detail">
+      <div class="ticket-header">
+        <div class="ticket-title">🟢 Ticket</div>
+        <div class="ticket-amount" style="color:var(--ticket2)">${fmt(saldoT)}</div>
+      </div>
+      <div style="font-size:13px;color:var(--text2);display:flex;justify-content:space-between;">
+        <span>Carga: ${fmt(ticketCarga)}</span><span>Usado: ${fmt(ticketUso)}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill ticket" style="width:${percT}%"></div></div>
+      <div class="progress-labels"><span>${percT.toFixed(0)}% usado</span><span>Saldo: ${fmt(saldoT)}</span></div>
+    </div>
+  `;
+
+  const sorted = [...ticketItems].sort((a, b) => new Date(b.data) - new Date(a.data));
+  renderLista(document.getElementById('lista-tickets'), sorted);
+}
+
+// ══ RENDER FECHAMENTO ══
+function renderFechamento() {
+  const el = document.getElementById('fechamento-content');
+  if (periodoFechamento === 'mensal') el.innerHTML = renderFechamentoMensal();
+  if (periodoFechamento === 'semanal') el.innerHTML = renderFechamentoSemanal();
+  if (periodoFechamento === 'anual') el.innerHTML = renderFechamentoAnual();
+}
+
+function setPeriodo(p, btn) {
+  periodoFechamento = p;
+  document.querySelectorAll('.periodo-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderFechamento();
+}
+
+function renderFechamentoMensal() {
+  const l = getLancamentosMes(mesAtual, anoAtual);
+  const config = getConfig();
+
+  const entradas = l.filter(x => x.tipo === 'entrada').reduce((s, x) => s + x.valor, 0);
+  const gastos = l.filter(x => x.tipo === 'gasto').reduce((s, x) => s + x.valor, 0);
+  const fixosCad = getFixos().reduce((s, f) => s + f.valor, 0);
+  const ticketsI = l.filter(x => x.tipo === 'ticket' && x.ticketTipo === 'ifood').reduce((s, x) => s + x.valor, 0);
+  const ticketsT = l.filter(x => x.tipo === 'ticket' && x.ticketTipo === 'ticket').reduce((s, x) => s + x.valor, 0);
+  const totalGastos = gastos + fixosCad + ticketsI + ticketsT;
+  const saldo = entradas - totalGastos;
+
+  // Por categoria
+  const catMap = {};
+  l.filter(x => x.tipo === 'gasto' || x.tipo === 'fixo').forEach(x => {
+    const c = x.categoria || 'Sem categoria';
+    catMap[c] = (catMap[c] || 0) + x.valor;
+  });
+
+  const catRows = Object.entries(catMap)
+    .sort((a, b) => b[1] - a[1])
+    .map(([c, v]) => `<div class="f-row"><div class="label">${c}</div><div class="value red">${fmt(v)}</div></div>`)
+    .join('');
+
+  return `
+    <div class="fechamento-card">
+      <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:12px;color:var(--text2);">${MESES_FULL[mesAtual]} ${anoAtual}</div>
+      <div class="f-row"><div class="label">💵 Total Entradas</div><div class="value green">${fmt(entradas)}</div></div>
+      <div class="f-row"><div class="label">💸 Gastos esporádicos</div><div class="value red">${fmt(gastos)}</div></div>
+      <div class="f-row"><div class="label">🔄 Gastos fixos (cadastrados)</div><div class="value blue">${fmt(fixosCad)}</div></div>
+      <div class="f-row"><div class="label">🔴 iFood usado</div><div class="value" style="color:#ff6b6b">${fmt(ticketsI)}</div></div>
+      <div class="f-row"><div class="label">🟢 Ticket usado</div><div class="value" style="color:var(--ticket2)">${fmt(ticketsT)}</div></div>
+      <div class="f-row"><div class="label">📊 Total Gastos</div><div class="value red">${fmt(totalGastos)}</div></div>
+    </div>
+    ${catRows ? `<div class="section-title" style="margin-top:16px;">Por categoria</div>
+    <div class="fechamento-card">${catRows}</div>` : ''}
+    <div class="f-total">
+      <div class="label">💰 Saldo Final</div>
+      <div class="value ${saldo < 0 ? 'red' : ''}">${saldo < 0 ? '−' : '+'} ${fmt(Math.abs(saldo))}</div>
+    </div>
+  `;
+}
+
+function renderFechamentoSemanal() {
+  const l = getLancamentosMes(mesAtual, anoAtual);
+  const semanas = [[], [], [], [], []];
+
+  l.forEach(item => {
+    const d = new Date(item.data + 'T12:00:00');
+    const semana = Math.floor((d.getDate() - 1) / 7);
+    semanas[Math.min(semana, 4)].push(item);
+  });
+
+  return semanas.map((sem, i) => {
+    if (!sem.length) return '';
+    const dIni = i * 7 + 1;
+    const dFim = Math.min((i + 1) * 7, 31);
+    const ent = sem.filter(x => x.tipo === 'entrada').reduce((s, x) => s + x.valor, 0);
+    const gas = sem.filter(x => x.tipo !== 'entrada').reduce((s, x) => s + x.valor, 0);
+    const sal = ent - gas;
+    return `<div class="week-card">
+      <div class="week-header">Semana ${i + 1} (dias ${dIni}–${dFim})</div>
+      <div class="f-row"><div class="label">Entradas</div><div class="value green">${fmt(ent)}</div></div>
+      <div class="f-row"><div class="label">Gastos</div><div class="value red">${fmt(gas)}</div></div>
+      <div class="f-row" style="border-bottom:none;"><div class="label">Saldo</div><div class="value ${sal < 0 ? 'red' : 'green'}">${fmt(sal)}</div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderFechamentoAnual() {
+  let html = '';
+  let totalAnualEnt = 0, totalAnualGas = 0;
+
+  for (let m = 0; m <= 11; m++) {
+    const l = getLancamentosMes(m, anoAtual);
+    if (!l.length) continue;
+    const ent = l.filter(x => x.tipo === 'entrada').reduce((s, x) => s + x.valor, 0);
+    const gas = l.filter(x => x.tipo !== 'entrada').reduce((s, x) => s + x.valor, 0);
+    totalAnualEnt += ent;
+    totalAnualGas += gas;
+    const sal = ent - gas;
+    html += `<div class="f-row">
+      <div class="label">${MESES_FULL[m]}</div>
+      <div style="display:flex;gap:12px;">
+        <div class="value green" style="font-size:12px;">${fmt(ent)}</div>
+        <div class="value ${sal < 0 ? 'red' : 'green'}">${sal < 0 ? '−' : '+'} ${fmt(Math.abs(sal))}</div>
+      </div>
+    </div>`;
+  }
+
+  const sal = totalAnualEnt - totalAnualGas;
+
+  return `<div class="fechamento-card">
+    <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:12px;color:var(--text2);">Resumo ${anoAtual}</div>
+    ${html || '<div style="color:var(--text2);padding:12px 0;font-size:13px;">Sem dados para este ano</div>'}
+  </div>
+  <div class="f-total" style="margin-top:10px;">
+    <div class="label">Saldo do Ano</div>
+    <div class="value ${sal < 0 ? 'red' : ''}">${sal < 0 ? '−' : '+'} ${fmt(Math.abs(sal))}</div>
+  </div>`;
+}
+
+// ══ RENDER CONFIG ══
+function renderConfig() {
+  const config = getConfig();
+  document.getElementById('config-ifood').value = config.ifood || '';
+  document.getElementById('config-ticket').value = config.ticket || '';
+
+  const catEl = document.getElementById('lista-categorias');
+  if (!config.categorias || !config.categorias.length) {
+    catEl.innerHTML = '<div style="font-size:12px;color:var(--text2);padding:4px 0;">Nenhuma categoria adicionada</div>';
+    return;
+  }
+  catEl.innerHTML = config.categorias.map(c => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--border);">
+      <span style="font-size:14px;">${c}</span>
+      <button class="t-delete" onclick="removerCategoria('${c}')">✕</button>
+    </div>
+  `).join('');
+}
+
+// ══ CATEGORIAS ══
+function adicionarCategoria() {
+  const input = document.getElementById('nova-categoria');
+  const nome = input.value.trim();
+  if (!nome) return;
+  const config = getConfig();
+  if (!config.categorias) config.categorias = [];
+  if (!config.categorias.includes(nome)) {
+    config.categorias.push(nome);
+    setData('config', config);
+    showToast('Categoria adicionada!');
+  }
+  input.value = '';
+  renderConfig();
+}
+
+function removerCategoria(nome) {
+  const config = getConfig();
+  config.categorias = config.categorias.filter(c => c !== nome);
+  setData('config', config);
+  renderConfig();
+}
+
+function salvarConfig() {
+  const config = getConfig();
+  config.ifood = parseFloat(document.getElementById('config-ifood').value) || 0;
+  config.ticket = parseFloat(document.getElementById('config-ticket').value) || 0;
+  setData('config', config);
+}
+
+// ══ MODAL ══
+function openModal(tipo) {
+  modalTipo = tipo;
+  ticketTipo = 'ifood';
+  const overlay = document.getElementById('modal-overlay');
+  const titles = {
+    entrada: '💵 Nova Entrada',
+    gasto: '💸 Novo Gasto',
+    fixo: '🔄 Novo Gasto Fixo',
+    ticket: '🎫 Usar Ticket',
+    'carga-ticket': '➕ Carregar Ticket'
+  };
+
+  document.getElementById('modal-title').textContent = titles[tipo] || 'Novo Lançamento';
+  document.getElementById('f-valor').value = '';
+  document.getElementById('f-descricao').value = '';
+  document.getElementById('f-obs').value = '';
+  document.getElementById('f-data').value = hoje();
+
+  // Mostrar/ocultar seções
+  document.getElementById('tipo-section').classList.add('hidden');
+  document.getElementById('ticket-tipo-section').classList.add('hidden');
+  document.getElementById('categoria-section').classList.remove('hidden');
+  document.getElementById('dia-venc-section').classList.add('hidden');
+
+  if (tipo === 'ticket' || tipo === 'carga-ticket') {
+    document.getElementById('ticket-tipo-section').classList.remove('hidden');
+    if (tipo === 'carga-ticket') document.getElementById('categoria-section').classList.add('hidden');
+  } else if (tipo === 'fixo') {
+    document.getElementById('dia-venc-section').classList.remove('hidden');
+  }
+
+  // Preencher categorias
+  preencherCategorias();
+
+  // Resetar tipo-toggle
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+  const btnTipo = document.querySelector(`.type-btn[data-tipo="${tipo}"]`);
+  if (btnTipo) btnTipo.classList.add('active');
+  document.querySelector('.type-btn[data-ticket="ifood"]')?.classList.add('active');
+
+  overlay.classList.add('open');
+}
+
+function preencherCategorias() {
+  const config = getConfig();
+  const cats = config.categorias || [];
+  const defaultCats = ['Alimentação', 'Transporte', 'Saúde', 'Lazer', 'Educação', 'Moradia', 'Vestuário', 'Outros'];
+  const todas = [...new Set([...defaultCats, ...cats])];
+
+  const sel = document.getElementById('f-categoria');
+  sel.innerHTML = '<option value="">Sem categoria</option>' + todas.map(c => `<option value="${c}">${c}</option>`).join('');
+}
+
+function fecharModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function fecharModalOverlay(e) {
+  if (e.target === document.getElementById('modal-overlay')) fecharModal();
+}
+
+function setTipo(tipo, el) {
+  modalTipo = tipo;
+  document.querySelectorAll('.type-btn[data-tipo]').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('dia-venc-section').classList.toggle('hidden', tipo !== 'fixo');
+}
+
+function setTicketTipo(tipo, el) {
+  ticketTipo = tipo;
+  document.querySelectorAll('.type-btn[data-ticket]').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ══ SALVAR LANÇAMENTO ══
+function salvarLancamento() {
+  const valor = parseFloat(document.getElementById('f-valor').value);
+  const descricao = document.getElementById('f-descricao').value.trim();
+  const data = document.getElementById('f-data').value;
+  const obs = document.getElementById('f-obs').value.trim();
+  const categoria = document.getElementById('f-categoria').value;
+
+  if (!valor || valor <= 0) { showToast('Informe um valor válido!', 'error'); return; }
+  if (!descricao) { showToast('Informe uma descrição!', 'error'); return; }
+  if (!data) { showToast('Informe a data!', 'error'); return; }
+
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2);
+
+  if (modalTipo === 'carga-ticket') {
+    const cargas = getTicketCargas();
+    cargas.push({ id, tipo: ticketTipo, valor, data, obs });
+    setData('ticket-cargas', cargas);
+    showToast('Ticket carregado! ✅');
+  } else if (modalTipo === 'fixo') {
+    const fixos = getFixos();
+    const diaVenc = parseInt(document.getElementById('f-dia-venc').value) || null;
+    fixos.push({ id, descricao, valor, categoria, diaVenc, obs });
+    setData('fixos', fixos);
+    showToast('Gasto fixo cadastrado! ✅');
+  } else {
+    const lancamentos = getLancamentos();
+    const item = { id, tipo: modalTipo, valor, descricao, data, categoria, obs };
+    if (modalTipo === 'ticket') item.ticketTipo = ticketTipo;
+    lancamentos.push(item);
+    setData('lancamentos', lancamentos);
+    showToast('Lançamento salvo! ✅');
+  }
+
+  fecharModal();
+  renderTab(tabAtiva);
+  renderTab('inicio');
+}
+
+function lancarFixo(id) {
+  const fixo = getFixos().find(f => f.id === id);
+  if (!fixo) return;
+  
+  const lancamentos = getLancamentos();
+  const novoLancamento = {
+    ...fixo,
+    id: 'f-' + Date.now().toString(36),
+    tipo: 'fixo',
+    data: hoje()
+  };
+  
+  lancamentos.push(novoLancamento);
+  setData('lancamentos', lancamentos);
+  showToast('Gasto fixo lançado no mês! ✅');
+  renderTab(tabAtiva);
+}
+
+// ══ EXCLUIR ══
+function excluirLancamento(id) {
+  if (!confirm('Excluir este lançamento?')) return;
+  const l = getLancamentos().filter(x => x.id !== id);
+  setData('lancamentos', l);
+  showToast('Excluído!');
+  renderTab(tabAtiva);
+  renderTab('inicio');
+}
+
+function excluirFixo(id) {
+  if (!confirm('Excluir este gasto fixo?')) return;
+  const f = getFixos().filter(x => x.id !== id);
+  setData('fixos', f);
+  showToast('Excluído!');
+  renderFixos();
+}
+
+// ══ LIMPAR ══
+function limparMes() {
+  if (!confirm(`Limpar todos os dados de ${MESES_FULL[mesAtual]} ${anoAtual}?`)) return;
+  const l = getLancamentos().filter(x => {
+    const { m, a } = getMesAno(x.data);
+    return !(m === mesAtual && a === anoAtual);
+  });
+  setData('lancamentos', l);
+  showToast('Mês limpo!');
+  renderTab(tabAtiva);
+}
+
+function limparTudo() {
+  if (!confirm('⚠️ Apagar TODOS os dados? Isso não pode ser desfeito!')) return;
+  if (!confirm('Tem certeza? Todos os lançamentos e configurações serão apagados!')) return;
+  localStorage.clear();
+  showToast('Dados apagados!');
+  renderInicio();
+  renderConfig();
+}
+
+// ══ EXPORTAR / IMPORTAR ══
+function exportarDados() {
+  const dados = {
+    lancamentos: getLancamentos(),
+    fixos: getFixos(),
+    config: getConfig(),
+    ticketCargas: getTicketCargas(),
+    exportadoEm: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `financas-backup-${hoje()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Backup exportado! ✅');
+}
+
+function importarDados() {
+  document.getElementById('import-file').click();
+}
+
+function processarImport(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const d = JSON.parse(ev.target.result);
+      if (d.lancamentos) setData('lancamentos', d.lancamentos);
+      if (d.fixos) setData('fixos', d.fixos);
+      if (d.config) setData('config', d.config);
+      if (d.ticketCargas) setData('ticket-cargas', d.ticketCargas);
+      showToast('Dados importados! ✅');
+      renderTab(tabAtiva);
+    } catch {
+      showToast('Erro ao importar!', 'error');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// ══ INIT ══
+document.getElementById('mes-label').textContent = MESES[mesAtual] + ' ' + anoAtual;
+renderInicio();
+</script>
+</body>
+</html>
