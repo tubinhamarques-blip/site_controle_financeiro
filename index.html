@@ -1180,25 +1180,28 @@ function renderInicio() {
   const totalEntradas = entradas.reduce((s, l) => s + l.valor, 0);
   const totalGastos = gastos.reduce((s, l) => s + l.valor, 0);
   const totalFixosCad = fixos.reduce((s, f) => s + f.valor, 0);
-  const totalTickets = tickets.reduce((s, l) => s + l.valor, 0);
-  // Gastos fixos cadastrados entram automaticamente todo mês no resumo
-  const saldo = totalEntradas - totalGastos - totalFixosCad - totalTickets;
+  // ── Tickets NÃO entram no saldo nem nos gastos totais ──
+  // São controlados separadamente na aba Tickets
+  const saldo = totalEntradas - totalGastos - totalFixosCad;
 
   document.getElementById('saldo-geral').textContent = (saldo < 0 ? '− ' : '') + fmt(saldo);
   document.getElementById('saldo-geral').className = 'balance-value' + (saldo < 0 ? ' negative' : '');
 
   document.getElementById('total-entradas').textContent = fmt(totalEntradas);
   document.getElementById('qtd-entradas').textContent = entradas.length + ' lançamento' + (entradas.length !== 1 ? 's' : '');
-  document.getElementById('total-gastos').textContent = fmt(totalGastos + totalFixosCad + totalTickets);
-  document.getElementById('qtd-gastos').textContent = (gastos.length + fixos.length + tickets.length) + ' lançamentos';
+
+  // Gastos totais = esporádicos + fixos (sem tickets)
+  const totalGastosSemTicket = totalGastos + totalFixosCad;
+  document.getElementById('total-gastos').textContent = fmt(totalGastosSemTicket);
+  document.getElementById('qtd-gastos').textContent = (gastos.length + fixos.length) + ' lançamentos';
+
   document.getElementById('total-esporadicos').textContent = fmt(totalGastos);
   document.getElementById('total-fixos-mes').textContent = fmt(totalFixosCad);
 
-  // Tickets
+  // Tickets — controle separado, independente do saldo
   const ifoodUso = tickets.filter(t => t.ticketTipo === 'ifood').reduce((s, t) => s + t.valor, 0);
   const ticketUso = tickets.filter(t => t.ticketTipo === 'ticket').reduce((s, t) => s + t.valor, 0);
 
-  // Cargas do mês
   const cargas = getTicketCargas().filter(c => {
     const { m, a } = getMesAno(c.data);
     return m === mesAtual && a === anoAtual;
@@ -1274,7 +1277,6 @@ function renderLancamentos() {
     items = todos.filter(l => l.tipo === filtroAtivo);
   }
 
-  // Atualiza total e badge da sub-aba esporádicos
   const totalEsp = todos.filter(l => l.tipo === 'gasto').reduce((s, l) => s + l.valor, 0);
   const elTot = document.getElementById('sub-total-esporadicos');
   const elBadge = document.getElementById('badge-lancamentos');
@@ -1301,7 +1303,6 @@ function renderFixos() {
   const fixos = getFixos();
   const total = fixos.reduce((s, f) => s + f.valor, 0);
 
-  // Atualiza sub-aba fixos
   const elSubTot = document.getElementById('sub-total-fixos');
   const elBadgeF = document.getElementById('badge-fixos');
   if (elSubTot) elSubTot.textContent = fmt(total);
@@ -1396,17 +1397,15 @@ function setPeriodo(p, btn) {
 
 function renderFechamentoMensal() {
   const l = getLancamentosMes(mesAtual, anoAtual);
-  const config = getConfig();
 
   const entradas = l.filter(x => x.tipo === 'entrada').reduce((s, x) => s + x.valor, 0);
   const gastos = l.filter(x => x.tipo === 'gasto').reduce((s, x) => s + x.valor, 0);
   const fixosCad = getFixos().reduce((s, f) => s + f.valor, 0);
-  const ticketsI = l.filter(x => x.tipo === 'ticket' && x.ticketTipo === 'ifood').reduce((s, x) => s + x.valor, 0);
-  const ticketsT = l.filter(x => x.tipo === 'ticket' && x.ticketTipo === 'ticket').reduce((s, x) => s + x.valor, 0);
-  const totalGastos = gastos + fixosCad + ticketsI + ticketsT;
+  // ── Tickets ficam de fora do fechamento financeiro ──
+  const totalGastos = gastos + fixosCad;
   const saldo = entradas - totalGastos;
 
-  // Por categoria
+  // Por categoria (sem tickets)
   const catMap = {};
   l.filter(x => x.tipo === 'gasto' || x.tipo === 'fixo').forEach(x => {
     const c = x.categoria || 'Sem categoria';
@@ -1424,8 +1423,6 @@ function renderFechamentoMensal() {
       <div class="f-row"><div class="label">💵 Total Entradas</div><div class="value green">${fmt(entradas)}</div></div>
       <div class="f-row"><div class="label">💸 Gastos esporádicos</div><div class="value red">${fmt(gastos)}</div></div>
       <div class="f-row"><div class="label">🔄 Gastos fixos (cadastrados)</div><div class="value blue">${fmt(fixosCad)}</div></div>
-      <div class="f-row"><div class="label">🔴 iFood usado</div><div class="value" style="color:#ff6b6b">${fmt(ticketsI)}</div></div>
-      <div class="f-row"><div class="label">🟢 Ticket usado</div><div class="value" style="color:var(--ticket2)">${fmt(ticketsT)}</div></div>
       <div class="f-row"><div class="label">📊 Total Gastos</div><div class="value red">${fmt(totalGastos)}</div></div>
     </div>
     ${catRows ? `<div class="section-title" style="margin-top:16px;">Por categoria</div>
@@ -1441,7 +1438,8 @@ function renderFechamentoSemanal() {
   const l = getLancamentosMes(mesAtual, anoAtual);
   const semanas = [[], [], [], [], []];
 
-  l.forEach(item => {
+  // Exclui tickets do fechamento semanal também
+  l.filter(x => x.tipo !== 'ticket').forEach(item => {
     const d = new Date(item.data + 'T12:00:00');
     const semana = Math.floor((d.getDate() - 1) / 7);
     semanas[Math.min(semana, 4)].push(item);
@@ -1470,8 +1468,9 @@ function renderFechamentoAnual() {
   for (let m = 0; m <= 11; m++) {
     const l = getLancamentosMes(m, anoAtual);
     if (!l.length) continue;
+    // Exclui tickets do fechamento anual também
     const ent = l.filter(x => x.tipo === 'entrada').reduce((s, x) => s + x.valor, 0);
-    const gas = l.filter(x => x.tipo !== 'entrada').reduce((s, x) => s + x.valor, 0);
+    const gas = l.filter(x => x.tipo !== 'entrada' && x.tipo !== 'ticket').reduce((s, x) => s + x.valor, 0);
     totalAnualEnt += ent;
     totalAnualGas += gas;
     const sal = ent - gas;
@@ -1564,7 +1563,6 @@ function openModal(tipo) {
   document.getElementById('f-obs').value = '';
   document.getElementById('f-data').value = hoje();
 
-  // Mostrar/ocultar seções
   document.getElementById('tipo-section').classList.add('hidden');
   document.getElementById('ticket-tipo-section').classList.add('hidden');
   document.getElementById('categoria-section').classList.remove('hidden');
@@ -1577,10 +1575,8 @@ function openModal(tipo) {
     document.getElementById('dia-venc-section').classList.remove('hidden');
   }
 
-  // Preencher categorias
   preencherCategorias();
 
-  // Resetar tipo-toggle
   document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
   const btnTipo = document.querySelector(`.type-btn[data-tipo="${tipo}"]`);
   if (btnTipo) btnTipo.classList.add('active');
